@@ -31,25 +31,6 @@
   --content: 760px;
 }
 
-html[data-theme='light'] {
-  --bg: #f6f6f2;
-  --bg-soft: #efefe9;
-  --surface: #ffffff;
-  --surface-2: #f2f2ec;
-  --border: #e2e2d8;
-  --border-strong: #cfcfC2;
-  --text: #181b21;
-  --text-soft: #3d434e;
-  --muted: #697180;
-  --accent: #e84a1c;
-  --accent-hover: #d43f14;
-  --accent-soft: rgba(232, 74, 28, 0.09);
-  --accent-glow: rgba(232, 74, 28, 0.22);
-  --green: #15803d;
-  --green-soft: rgba(21, 128, 61, 0.1);
-  --shadow: 0 12px 32px rgba(30, 30, 20, 0.12);
-}
-
 /* ============ Base ============ */
 * {
   box-sizing: border-box;
@@ -59,10 +40,6 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 24px);
   color-scheme: dark;
-}
-
-html[data-theme='light'] {
-  color-scheme: light;
 }
 
 body {
@@ -480,11 +457,6 @@ a.tag:hover,
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.75;
-}
-
-html[data-theme='light'] .terminal {
-  background: #10141c;
-  border-color: #2a3345;
 }
 
 .terminal-bar {
@@ -1023,47 +995,26 @@ html[data-theme='light'] .terminal {
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
 }
 
-html[data-theme='dark'] .post-body pre,
-html:not([data-theme]) .post-body pre {
+.post-body pre {
   background: #0d1117;
-}
-
-html[data-theme='light'] .post-body pre {
-  background: #f6f8fa;
 }
 
 .post-body pre:has(code),
 .post-body pre > code {
   display: block;
-}
-
-html[data-theme='dark'] .post-body pre > code,
-html:not([data-theme]) .post-body pre > code {
   background: transparent;
 }
 
-html[data-theme='light'] .post-body pre > code {
-  background: transparent;
-}
-
-/* dual-theme shiki */
+/* shiki (dark) */
 .astro-code {
   background: transparent !important;
 }
 
-html[data-theme='dark'] .astro-code span,
-html:not([data-theme]) .astro-code span {
+.astro-code span {
   color: var(--shiki-dark);
   font-style: var(--shiki-dark-font-style);
   font-weight: var(--shiki-dark-font-weight);
   text-decoration: var(--shiki-dark-text-decoration);
-}
-
-html[data-theme='light'] .astro-code span {
-  color: var(--shiki-light);
-  font-style: var(--shiki-light-font-style);
-  font-weight: var(--shiki-light-font-weight);
-  text-decoration: var(--shiki-light-text-decoration);
 }
 
 /* details/summary (spoilers) */

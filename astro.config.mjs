@@ -12,10 +12,7 @@ export default defineConfig({
     // Explicit unified pipeline (Astro 7): full remark/rehype with GFM.
     processor: unified(),
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark',
-      },
+      theme: 'github-dark',
       wrap: true,
     },
   },
