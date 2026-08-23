@@ -6,7 +6,7 @@ Personal site & blog of **Saputro Aryulianto** — cloud, OpenStack, Kubernetes,
 
 - [Astro](https://astro.build) 7 (static site generator)
 - Content collections with a glob loader over `src/content/blog/*.md`
-- Shiki dual-theme code highlighting, RSS, sitemap, client-side search index
+- Shiki (github-dark) code highlighting, RSS, sitemap, client-side search index
 - GitHub Actions → GitHub Pages
 
 ## Development
