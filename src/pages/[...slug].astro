@@ -1,0 +1,144 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const all = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const idx = all.findIndex((p) => p.id === post.id);
+const older = all[idx + 1]; // older post
+const newer = all[idx - 1]; // newer post
+
+// related: shared tags, most recent first, max 3
+const shared = new Set(post.data.tags);
+const related = all
+  .filter((p) => p.id !== post.id && p.data.tags.some((t) => shared.has(t)))
+  .slice(0, 3);
+
+const words = (post.body ?? '').split(/\s+/).length;
+const readMin = Math.max(1, Math.round(words / 200));
+const dateStr = post.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+<Base title={post.data.title} description={post.data.description}>
+  <article>
+    <header class="post-hero">
+      <div class="container">
+        <div class="crumb">
+          <a href="/">~</a><span>/</span><a href="/blog/">blog</a><span>/</span><span>{post.id}</span>
+        </div>
+        <h1>{post.data.title}</h1>
+        <div class="meta">
+          <time datetime={post.data.date.toISOString()}>{dateStr}</time>
+          <span class="dot"></span>
+          <span>{readMin} min read</span>
+          {post.data.categories.length > 0 && (
+            <>
+              <span class="dot"></span>
+              <span>{post.data.categories.join(' / ')}</span>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <div class="container" style="max-width: var(--content); padding: 0 24px;">
+        <Content />
+      </div>
+    </div>
+
+    <footer class="post-footer">
+      <div class="post-nav">
+        {older ? (
+          <a href={`/${older.id}/`} class="prev">
+            <span class="dir">← older</span>
+            <span class="t">{older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {newer ? (
+          <a href={`/${newer.id}/`} class="next">
+            <span class="dir">newer →</span>
+            <span class="t">{newer.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </div>
+
+      {post.data.tags.length > 0 && (
+        <div class="tag-row" style="margin-bottom: 36px">
+          {post.data.tags.map((t) => (
+            <a class="tag" href={`/blog/?tag=${encodeURIComponent(t)}`}>{t}</a>
+          ))}
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <section class="related">
+          <div class="section-head">
+            <span class="prompt"># related</span>
+            <h2>Keep reading</h2>
+            <span class="line"></span>
+          </div>
+          <div class="post-grid" style="grid-template-columns: repeat(3, 1fr);">
+            {related.map((p) => (
+              <a
+                href={`/${p.id}/`}
+                style="
+                  display: block; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius);
+                  background: var(--surface); transition: transform .18s ease, border-color .18s ease;
+                "
+                class="related-card"
+              >
+                <span class="mono" style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 8px">
+                  {p.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' })}
+                </span>
+                <span style="font-size: 15px; font-weight: 550; color: var(--text)" class="rel-title">
+                  {p.data.title}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .related-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong) !important;
+  }
+  .related-card:hover .rel-title {
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .related .post-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

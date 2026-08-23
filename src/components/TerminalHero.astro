@@ -1,0 +1,62 @@
+---
+---
+<div class="terminal" aria-label="Terminal introduction">
+  <div class="terminal-bar" aria-hidden="true">
+    <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+    <span class="title">ary@cloud: ~/roar</span>
+  </div>
+  <div class="terminal-body" id="terminal-body">
+    <div class="ln cmd" aria-hidden="true"><span class="p">ary@cloud:~$</span> <span class="type" data-type="whoami">whoami</span></div>
+    <div class="ln out" data-show>Saputro Aryulianto — <span class="hi">Cloud Solutions Architect</span></div>
+    <div class="ln cmd" aria-hidden="true"><span class="p">ary@cloud:~$</span> <span class="type" data-type="cat credentials">cat credentials</span></div>
+    <div class="ln out" data-show><span class="hi">RHCA</span> · CKA · CKS · CKAD</div>
+    <div class="ln cmd" aria-hidden="true"><span class="p">ary@cloud:~$</span> <span class="type" data-type="ls stories/">ls stories/</span></div>
+    <div class="ln out" data-show>30 stories · 2015 → now · <span class="hi">OpenStack</span>, Kubernetes, Linux, trips</div>
+    <div class="ln cmd" aria-hidden="true"><span class="p">ary@cloud:~$</span> <span class="cursor" aria-hidden="true"></span></div>
+    <p class="sr-only">
+      Saputro Aryulianto, Cloud Solutions Architect. Red Hat Certified Architect with CKA, CKS and CKAD
+      certifications. Author of thirty blog stories about OpenStack, Kubernetes, Linux and travel since 2015.
+    </p>
+  </div>
+</div>
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+<script client:visible>
+  const root = document.getElementById('terminal-body');
+  if (root && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const types = Array.from(root.querySelectorAll<HTMLElement>('.type'));
+    const outs = Array.from(root.querySelectorAll<HTMLElement>('[data-show]'));
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    outs.forEach((o) => (o.style.opacity = '0'));
+    (async () => {
+      await sleep(450);
+      for (let i = 0; i < types.length; i++) {
+        const el = types[i];
+        const full = el.dataset.type ?? '';
+        el.textContent = '';
+        for (const ch of full) {
+          el.textContent += ch;
+          await sleep(30 + Math.random() * 45);
+        }
+        await sleep(240);
+        const out = outs[i];
+        if (out) {
+          out.style.transition = 'opacity 0.35s ease';
+          out.style.opacity = '1';
+        }
+        await sleep(340);
+      }
+    })();
+  }
+</script>

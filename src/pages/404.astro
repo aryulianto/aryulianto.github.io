@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found">
+  <div class="notfound">
+    <div class="code">404</div>
+    <div class="msg">
+      $ ls <span class="mono" style="color: var(--accent)">{Astro.url.pathname}</span><br />
+      <span style="color: var(--green)">No such file or directory</span>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+      <a class="btn btn-primary" href="/blog/">browse the blog</a>
+      <a class="btn btn-ghost" href="/">go home</a>
+    </div>
+  </div>
+</Base>

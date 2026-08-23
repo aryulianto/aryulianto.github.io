@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TerminalHero from '../components/TerminalHero.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const firstYear = posts[posts.length - 1].data.date.getFullYear();
+const span = new Date().getFullYear() - firstYear;
+
+// tag cloud (top 14 by frequency)
+const counts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+const topTags = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
+
+const latest = posts.slice(0, 6);
+---
+<Base>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="kicker">open for collaboration</p>
+        <h1>
+          Hi, I'm <span class="accent">Ary</span>.<br />
+          I build clouds &amp; write it down.
+        </h1>
+        <p class="sub">
+          Cloud Solutions Architect. Tinkerer of OpenStack, Kubernetes and Linux for over a decade —
+          this blog is where the tinkering becomes stories.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/blog/">
+            read the blog
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="/about/">about me</a>
+        </div>
+      </div>
+      <TerminalHero />
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="num">{posts.length}</div>
+        <div class="lbl">stories published</div>
+      </div>
+      <div class="stat">
+        <div class="num">{span}+</div>
+        <div class="lbl">years of tinkering</div>
+      </div>
+      <div class="stat">
+        <div class="num">4</div>
+        <div class="lbl">cloud certifications</div>
+      </div>
+      <div class="stat">
+        <div class="num">6</div>
+        <div class="lbl">conferences covered</div>
+      </div>
+    </div>
+
+    <section style="margin-bottom: 72px">
+      <div class="section-head reveal">
+        <span class="prompt">$ tail -n 6</span>
+        <h2>Latest stories</h2>
+        <span class="line"></span>
+      </div>
+      <div class="post-grid">
+        {latest.map((p) => <PostCard post={p} />)}
+      </div>
+      <div style="margin-top: 30px" class="reveal">
+        <a class="btn btn-ghost" href="/blog/">view all {posts.length} stories →</a>
+      </div>
+    </section>
+
+    <section style="margin-bottom: 72px">
+      <div class="section-head reveal">
+        <span class="prompt">$ grep -r "" . --include="*.md" | sort</span>
+        <h2>Browse by tag</h2>
+        <span class="line"></span>
+      </div>
+      <div class="cloud reveal">
+        {topTags.map(([tag, n]) => (
+          <a class="tag" href={`/blog/?tag=${encodeURIComponent(tag)}`}>
+            {tag}<span class="count">×{n}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="reveal" style="padding: 8px 0 10px">
+      <div
+        style="
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+          padding: 34px 36px; border: 1px solid var(--border); border-radius: var(--radius);
+          background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+        "
+      >
+        <div>
+          <h2 style="margin: 0 0 6px; font-size: 21px">
+            Have a question, or just want to say hi?
+          </h2>
+          <p style="margin: 0; color: var(--muted); font-size: 15px">
+            I'm usually reachable at <a href="mailto:aryuliantos@gmail.com">aryuliantos@gmail.com</a>
+          </p>
+        </div>
+        <a class="btn btn-primary" href="mailto:aryuliantos@gmail.com">say hello</a>
+      </div>
+    </section>
+  </div>
+</Base>

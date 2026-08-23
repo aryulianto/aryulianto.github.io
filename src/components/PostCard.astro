@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const d = post.data.date;
+const dateStr = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' });
+const words = (post.body ?? '').split(/\s+/).length;
+const readMin = Math.max(1, Math.round(words / 200));
+---
+<article class="post-card reveal">
+  <div class="meta">
+    <time datetime={d.toISOString()}>{dateStr}</time>
+    <span class="dot"></span>
+    <span>{readMin} min read</span>
+  </div>
+  <h3>
+    <a href={`/${post.id}/`}>{post.data.title}</a>
+  </h3>
+  <p>{post.data.description}</p>
+  <div class="tag-row">
+    {post.data.tags.slice(0, 4).map((t) => (
+      <a class="tag" href={`/blog/?tag=${encodeURIComponent(t)}`}>{t}</a>
+    ))}
+  </div>
+</article>

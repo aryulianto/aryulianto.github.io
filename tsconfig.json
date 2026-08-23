@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "node_modules", "migration", "_posts", "_includes", "_layouts", "_sass", "category", "assets"]
+}
