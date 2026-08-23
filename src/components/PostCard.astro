@@ -23,7 +23,7 @@ const readMin = Math.max(1, Math.round(words / 200));
   <p>{post.data.description}</p>
   <div class="tag-row">
     {post.data.tags.slice(0, 4).map((t) => (
-      <a class="tag" href={`/blog/?tag=${encodeURIComponent(t)}`}>{t}</a>
+      <span class="tag">{t}</span>
     ))}
   </div>
 </article>
