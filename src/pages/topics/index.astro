@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, topics, postsByTopic } from '../../lib/posts';
+
+const byTopic = postsByTopic(await getPosts());
+---
+<Base title="Topics" description="Browse ROAR by subject: OpenStack, containers and virtualization, Linux and networking, and field reports.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Topics</h1>
+      <p>The raw tags got messy over the years, so posts are grouped into a few subjects.</p>
+    </header>
+    <ul class="index-list">
+      {topics.map((t) => (
+        <li>
+          <span class="name"><a href={`/topics/${t.slug}/`}>{t.name}</a></span>
+          <span class="aside">{byTopic.get(t.slug)!.length} posts</span>
+          <p class="desc">{t.blurb}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

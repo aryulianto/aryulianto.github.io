@@ -1,95 +1,69 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import TerminalHero from '../components/TerminalHero.astro';
-import PostCard from '../components/PostCard.astro';
+import Entry from '../components/Entry.astro';
+import { getPosts, topics, postsByTopic } from '../lib/posts';
+import { projects } from '../data/site';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-
-const firstYear = posts[posts.length - 1].data.date.getFullYear();
-const span = new Date().getFullYear() - firstYear;
-
-const latest = posts.slice(0, 6);
+const posts = await getPosts();
+const byTopic = postsByTopic(posts);
+const since = posts[posts.length - 1].data.date.getUTCFullYear();
 ---
 <Base>
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <p class="kicker">open for collaboration</p>
-        <h1>
-          Hi, I'm <span class="accent">Ary</span>.<br />
-          I build clouds &amp; write it down.
-        </h1>
-        <p class="sub">
-          Cloud Solutions Architect. Tinkerer of OpenStack, Kubernetes and Linux for over a decade —
-          this blog is where the tinkering becomes stories.
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/blog/">
-            read the blog
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </a>
-          <a class="btn btn-ghost" href="/about/">about me</a>
-        </div>
-      </div>
-      <TerminalHero />
-    </div>
-  </section>
-
-  <div class="container">
-    <div class="stats reveal">
-      <div class="stat">
-        <div class="num">{posts.length}</div>
-        <div class="lbl">stories published</div>
-      </div>
-      <div class="stat">
-        <div class="num">{span}+</div>
-        <div class="lbl">years of tinkering</div>
-      </div>
-      <div class="stat">
-        <div class="num">4</div>
-        <div class="lbl">cloud certifications</div>
-      </div>
-      <div class="stat">
-        <div class="num">6</div>
-        <div class="lbl">conferences covered</div>
-      </div>
-    </div>
-
-    <section style="margin-bottom: 72px">
-      <div class="section-head reveal">
-        <span class="prompt">$ tail -n 6</span>
-        <h2>Latest stories</h2>
-        <span class="line"></span>
-      </div>
-      <div class="post-grid">
-        {latest.map((p) => <PostCard post={p} />)}
-      </div>
-      <div style="margin-top: 30px" class="reveal">
-        <a class="btn btn-ghost" href="/blog/">view all {posts.length} stories →</a>
-      </div>
+  <div class="wrap">
+    <section class="intro">
+      <p>
+        I'm Ary, a cloud solutions architect. I keep this notebook of <em>OpenStack</em>,
+        Kubernetes and Linux — and the odd trip — since {since}.
+      </p>
+      <p class="small">
+        The things I care about: cloud infrastructure and sovereign cloud, OpenStack and
+        cloud native, AI infrastructure, Linux and open source, and the operations and
+        leadership side of running technology. Most posts here are hands-on notes written
+        while something was broken, plus field reports from conferences. They're in English
+        and Bahasa Indonesia. More <a href="/about/">about me</a>.
+      </p>
     </section>
 
-    <section class="reveal" style="padding: 8px 0 10px">
-      <div
-        style="
-          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
-          padding: 34px 36px; border: 1px solid var(--border); border-radius: var(--radius);
-          background: linear-gradient(135deg, var(--accent-soft), var(--surface));
-        "
-      >
-        <div>
-          <h2 style="margin: 0 0 6px; font-size: 21px">
-            Have a question, or just want to say hi?
-          </h2>
-          <p style="margin: 0; color: var(--muted); font-size: 15px">
-            I'm usually reachable at <a href="mailto:aryuliantos@gmail.com">aryuliantos@gmail.com</a>
-          </p>
-        </div>
-        <a class="btn btn-primary" href="mailto:aryuliantos@gmail.com">say hello</a>
+    <section class="section" aria-labelledby="h-writing">
+      <div class="section-head">
+        <h2 id="h-writing">Recent writing</h2>
+        <a href="/blog/">all {posts.length} posts →</a>
       </div>
+      <ul class="entries">
+        {posts.slice(0, 7).map((p) => <Entry post={p} />)}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="h-topics">
+      <div class="section-head">
+        <h2 id="h-topics">Topics</h2>
+        <a href="/topics/">browse →</a>
+      </div>
+      <ul class="index-list">
+        {topics.map((t) => (
+          <li>
+            <span class="name"><a href={`/topics/${t.slug}/`}>{t.name}</a></span>
+            <span class="aside">{byTopic.get(t.slug)!.length} posts</span>
+            <p class="desc">{t.blurb}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="h-projects">
+      <div class="section-head">
+        <h2 id="h-projects">Projects</h2>
+        <a href="/projects/">more →</a>
+      </div>
+      <ul class="index-list">
+        {projects.slice(0, 3).map((p) => (
+          <li>
+            <span class="name"><a href={p.href}>{p.name}</a></span>
+            <span class="aside">{p.meta}</span>
+            <p class="desc">{p.desc}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   </div>
 </Base>

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
+import { getPosts, topics, postsByTopic } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return topics.map((t) => ({ params: { topic: t.slug }, props: { topic: t } }));
+}
+
+const { topic } = Astro.props;
+const list = postsByTopic(await getPosts()).get(topic.slug)!;
+---
+<Base title={topic.name} description={`${topic.blurb} ${list.length} posts.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="mono"><a href="/topics/">← Topics</a></p>
+      <h1>{topic.name}</h1>
+      <p>{topic.blurb}</p>
+    </header>
+    <ul class="entries">
+      {list.map((p) => <Entry post={p} showTopic={false} />)}
+    </ul>
+  </div>
+</Base>

@@ -2,121 +2,133 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
+  type?: 'website' | 'article';
+  date?: Date;
+  progress?: boolean;
 }
 
-const {
-  title,
-  description = 'ROAR — catatan hasil oprekan dan cerita perjalanan pribadi. Saputro Aryulianto: cloud, OpenStack, Kubernetes, dan Linux.',
-} = Astro.props;
+const { title, description = site.description, type = 'website', date, progress = false } = Astro.props;
 
-const pageTitle = title ? `${title} · ROAR` : 'ROAR · Saputro Aryulianto';
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const fullTitle = title ?? 'ROAR';
-
-// Simple OpenGraph image: built-in SVG fallback is not enough for scrapers,
-// so we point at a static PNG rendered from the same design language.
+const fullTitle = title ?? site.title;
 const ogImage = new URL('/og-image.png', Astro.site);
+
+const jsonLd =
+  type === 'article' && date
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        datePublished: date.toISOString(),
+        url: canonical.href,
+        mainEntityOfPage: canonical.href,
+        author: { '@type': 'Person', name: site.name, url: 'https://www.aryulianto.com/about/' },
+      }
+    : null;
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <link rel="alternate" type="application/rss+xml" title="ROAR" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ROAR" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {type === 'article' && date && <meta property="article:published_time" content={date.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@aryuliantos" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      // Set theme before first paint: saved choice, else the system setting.
+      (function () {
+        var t;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
   </head>
   <body>
-    <div class="progress" id="progress" hidden></div>
+    <a class="skip" href="#main">Skip to content</a>
+    {progress && <div class="progress" id="progress" aria-hidden="true"></div>}
     <Header />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer />
     <script is:inline>
-      // scroll reveal
       (function () {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var els = document.querySelectorAll('.reveal');
-        if (!('IntersectionObserver' in window)) {
-          els.forEach(function (el) { el.classList.add('visible'); });
-          return;
+        // theme toggle
+        var btn = document.getElementById('theme-toggle');
+        function label() {
+          var dark = document.documentElement.dataset.theme === 'dark';
+          btn.textContent = dark ? 'light' : 'dark';
+          btn.setAttribute('aria-label', 'Switch to ' + (dark ? 'light' : 'dark') + ' theme');
         }
-        var io = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (en) {
-              if (en.isIntersecting) {
-                en.target.classList.add('visible');
-                io.unobserve(en.target);
-              }
-            });
-          },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
-        );
-        els.forEach(function (el) { io.observe(el); });
-      })();
+        if (btn) {
+          label();
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem('theme', next); } catch (e) {}
+            label();
+          });
+        }
 
-      // reading progress bar
-      (function () {
+        // reading progress (articles only)
         var bar = document.getElementById('progress');
-        if (!bar) return;
-        bar.hidden = false;
-        var ticking = false;
-        function update() {
-          var h = document.documentElement;
-          var max = h.scrollHeight - h.clientHeight;
-          var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
-          bar.style.width = p + '%';
-          bar.style.opacity = p > 0.5 ? '1' : '0';
-          ticking = false;
+        if (bar) {
+          var ticking = false;
+          var update = function () {
+            var h = document.documentElement;
+            var max = h.scrollHeight - h.clientHeight;
+            bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+            ticking = false;
+          };
+          addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+          }, { passive: true });
         }
-        window.addEventListener('scroll', function () {
-          if (!ticking) { ticking = true; requestAnimationFrame(update); }
-        }, { passive: true });
-        update();
-      })();
 
-      // open external links in a new tab (post content + nav)
-      (function () {
-        var ext = new URLSearchParams(window.location.search);
-        var host = location.hostname;
-        document.querySelectorAll('a[href]').forEach(function (a) {
-          var href = a.getAttribute('href');
-          if (!/^https?:\/\//i.test(href)) return;
+        // external links open in a new tab
+        document.querySelectorAll('a[href^="http"]').forEach(function (a) {
           try {
-            var u = new URL(href, location.href);
-            if (u.hostname === host || u.hostname.endsWith('.aryulianto.com') || u.hostname === 'aryulianto.com') return;
+            var h = new URL(a.href).hostname;
+            if (h === location.hostname || /(^|\.)aryulianto\.com$/.test(h)) return;
           } catch (e) { return; }
           if (!a.target) a.target = '_blank';
-          if (!a.rel) a.rel = 'noopener';
+          a.rel = 'noopener';
         });
       })();
     </script>

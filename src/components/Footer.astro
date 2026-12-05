@@ -1,18 +1,13 @@
 ---
+import { site } from '../data/site';
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer">
-  <div class="container">
-    <div class="foot-left">
-      <span class="roar">ROAR</span> · (red: saput<span class="roar">ROAR</span>yulianto) · © {year} Saputro Aryulianto
-    </div>
-    <div class="foot-right">
-      <span class="foot-left" style="margin-right: 10px">
-        built with <span class="roar">astro</span>
-      </span>
-      <a class="icon-btn" href="/rss.xml" aria-label="RSS" title="RSS">rss</a>
-      <a class="icon-btn" href="https://github.com/aryulianto" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">gh</a>
-      <a class="icon-btn" href="mailto:aryuliantos@gmail.com" aria-label="Email" title="Email">@</a>
-    </div>
+<footer class="footer">
+  <div class="wrap">
+    <p>© {year} {site.name} · ROAR = saput<b>ROAR</b>yulianto</p>
+    <ul>
+      {site.social.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+    </ul>
   </div>
 </footer>
