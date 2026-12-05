@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/site';
+---
+<Base title="Projects" description="Small projects and open-source work by Saputro Aryulianto.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Projects</h1>
+      <p>
+        A short list from <a href="https://github.com/aryulianto">GitHub</a>. Much of my open-source
+        time goes to community sites and artwork for openSUSE, Ubuntu and OpenInfra events;
+        forks are marked as such.
+      </p>
+    </header>
+    <ul class="index-list">
+      {projects.map((p) => (
+        <li>
+          <span class="name"><a href={p.href}>{p.name}</a></span>
+          <span class="aside">{p.meta}</span>
+          <p class="desc">{p.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

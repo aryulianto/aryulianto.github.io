@@ -1,0 +1,12 @@
+---
+import { formatDate, topicOf, type Post } from '../lib/posts';
+interface Props { post: Post; showTopic?: boolean }
+const { post, showTopic = true } = Astro.props;
+---
+<li>
+  <a class="entry" href={`/${post.id}/`}>
+    <time class="when" datetime={post.data.date.toISOString()}>{formatDate(post.data.date, 'short')}</time>
+    <span class="what">{post.data.title}</span>
+    {showTopic && <span class="tag">{topicOf(post).name}</span>}
+  </a>
+</li>

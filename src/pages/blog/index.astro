@@ -1,69 +1,33 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
 import SearchBox from '../../components/SearchBox.astro';
+import { getPosts } from '../../lib/posts';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-
-// group by year
+const posts = await getPosts();
 const byYear = new Map<number, typeof posts>();
 for (const p of posts) {
   const y = p.data.date.getUTCFullYear();
-  if (!byYear.has(y)) byYear.set(y, []);
-  byYear.get(y)!.push(p);
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
 const years = [...byYear.keys()].sort((a, b) => b - a);
-
-const fmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' });
 ---
-<Base title="Blog">
-  <section class="page-hero">
-    <div class="container">
-      <h1>The blog</h1>
-      <p>
-        {posts.length} stories about cloud infrastructure, Linux, and the conferences I cover —
-        written since {years[years.length - 1]}.
-      </p>
-    </div>
-  </section>
+<Base title="Writing" description={`All ${posts.length} posts on OpenStack, Linux, containers and conference field reports, ${years[years.length - 1]}–${years[0]}.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Writing</h1>
+      <p>{posts.length} posts, {years[years.length - 1]} to {years[0]}. Search covers titles, tags and text.</p>
+    </header>
 
-  <div class="container">
-    <div class="blog-controls">
-      <SearchBox />
-    </div>
+    <SearchBox />
 
-    <div class="timeline">
-      {years.map((y) => (
-        <section class="year-block" data-year={y}>
-          <div class="year">
-            {y}
-            <span class="count mono" style="color: var(--muted); font-weight: 400; font-size: 12px">
-              {byYear.get(y)!.length} {byYear.get(y)!.length === 1 ? 'story' : 'stories'}
-            </span>
-          </div>
-          <ul class="post-list">
-            {byYear
-              .get(y)!
-              .map((p) => (
-                <li>
-                  <a href={`/${p.id}/`}>
-                    <span class="pl-date">{fmt(p.data.date)}</span>
-                    <span class="pl-title">{p.data.title}</span>
-                    <span class="pl-tags">
-                      {p.data.tags.slice(0, 3).map((t) => (
-                        <span class="tag">{t}</span>
-                      ))}
-                    </span>
-                  </a>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    {years.map((y) => (
+      <section aria-labelledby={`y${y}`}>
+        <h2 class="year-label" id={`y${y}`}>{y}</h2>
+        <ul class="entries">
+          {byYear.get(y)!.map((p) => <Entry post={p} />)}
+        </ul>
+      </section>
+    ))}
   </div>
 </Base>
-

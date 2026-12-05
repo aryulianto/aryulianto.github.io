@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
+import { rehypeImageDims } from './src/lib/rehype-image-dims.mjs';
 
 export default defineConfig({
   site: 'https://www.aryulianto.com',
@@ -11,14 +12,16 @@ export default defineConfig({
   markdown: {
     // Explicit unified pipeline (Astro 7): full remark/rehype with GFM.
     processor: unified(),
+    rehypePlugins: [rehypeImageDims],
     shikiConfig: {
-      theme: 'github-dark',
-      wrap: true,
+      // Dual themes: colours come from CSS variables so code follows light/dark.
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+      wrap: false,
     },
   },
   vite: {
     build: {
-      // Slightly lower target for broad browser support.
       target: 'es2020',
     },
   },

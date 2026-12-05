@@ -1,56 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
 ---
-<Base title="About">
-  <section class="page-hero">
-    <div class="container">
+<Base title="About" description="About Saputro Aryulianto — cloud solutions architect, OpenStack and Kubernetes, and the person behind ROAR.">
+  <div class="wrap about">
+    <header class="page-head">
       <h1>About</h1>
-      <p>Who is behind <span class="mono">roar</span>?</p>
-    </div>
-  </section>
+      <p>Saputro Aryulianto. Ary, to most people.</p>
+    </header>
 
-  <div class="container about-grid">
-    <aside class="avatar-card reveal">
-      <div class="avatar" aria-hidden="true">A</div>
-      <div class="name">Saputro Aryulianto</div>
-      <div class="role">Cloud Solutions Architect</div>
-      <ul class="badge-list">
-        <li><span class="b">✓</span> Red Hat Certified Architect</li>
-        <li><span class="b">✓</span> CKA — Kubernetes Administrator</li>
-        <li><span class="b">✓</span> CKS — Kubernetes Security</li>
-        <li><span class="b">✓</span> CKAD — Kubernetes Developer</li>
-      </ul>
-    </aside>
+    <p>
+      I'm a cloud solutions architect. I've spent the better part of a decade inside Linux
+      machines — installing, breaking and fixing them. My days are mostly OpenShift, OpenStack
+      and Kubernetes, and a lot of what's on this site started as notes to my future self.
+    </p>
+    <p>
+      ROAR began in 2015 as a notebook: results and findings from tinkering, then reports from
+      the OpenStack, openSUSE and Ubuntu conferences I travelled to. It grew from Proxmox
+      experiments and OpenStack how-tos into a few travel notes, and it never really stopped.
+      The name is the middle of my own — saput<b>ROAR</b>yulianto.
+    </p>
 
-    <div class="about-prose reveal">
-      <h2>// hi</h2>
-      <p>
-        I'm a Cloud Solutions Architect who has spent the last decade or so living inside Linux
-        machines — installing, breaking, and fixing them. My days are mostly OpenShift, OpenStack
-        and Kubernetes; my evenings are where this blog comes from.
-      </p>
-      <h2>// what I do</h2>
-      <p>
-        I design and operate hybrid cloud platforms for enterprises: OpenStack clouds,
-        Red Hat OpenShift clusters, CI/CD pipelines, and the observability glue that holds it
-        together. I'm a Red Hat Certified Architect, and I keep my Kubernetes credentials fresh
-        (CKA, CKS, CKAD).
-      </p>
-      <h2>// why this blog exists</h2>
-      <p>
-        ROAR started in 2015 as a notebook: my results and findings from tinkering, plus reports
-        from the OpenStack and Linux conferences I cover. It grew from Proxmox experiments and
-        OpenStack guides to travel notes from KubeCon stops in Tokyo, Macau and Seoul — and it
-        never really stopped.
-      </p>
-      <h2>// elsewhere</h2>
-      <p>
-        You can find me on
-        <a href="https://github.com/aryulianto" target="_blank" rel="noopener">GitHub</a>,
-        <a href="https://x.com/aryuliantos" target="_blank" rel="noopener">X</a> and
-        <a href="https://www.linkedin.com/in/aryulianto/" target="_blank" rel="noopener">LinkedIn</a>.
-        Or just <a href="mailto:aryuliantos@gmail.com">email me</a> — I read everything.
-      </p>
-    </div>
+    <h2>Interests</h2>
+    <ul>
+      <li>Cloud infrastructure and sovereign cloud</li>
+      <li>OpenStack and cloud native</li>
+      <li>Artificial intelligence and AI infrastructure</li>
+      <li>Linux and open source</li>
+      <li>Technology operations and engineering leadership</li>
+    </ul>
+
+    <h2>Certifications</h2>
+    <ul>
+      <li>Red Hat Certified Architect</li>
+      <li>Certified Kubernetes Administrator (CKA)</li>
+      <li>Certified Kubernetes Security Specialist (CKS)</li>
+      <li>Certified Kubernetes Application Developer (CKAD)</li>
+    </ul>
+
+    <h2>Elsewhere</h2>
+    <p>
+      {site.social.filter((s) => s.label !== 'RSS').map((s, i, a) => (
+        <>
+          <a href={s.href}>{s.label}</a>{i < a.length - 1 ? ', ' : ''}
+        </>
+      ))}
+      — or <a href={`mailto:${site.email}`}>email me</a>. I read everything. There's also an
+      <a href="/rss.xml">RSS feed</a>.
+    </p>
   </div>
 </Base>
